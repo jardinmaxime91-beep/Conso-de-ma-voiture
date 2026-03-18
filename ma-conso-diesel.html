@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111827">
+<title>Ma Conso Diesel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛽</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap');
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#111827;--bg2:#1f2937;--bg3:#374151;
+    --amber:#f59e0b;--amber-d:#d97706;
+    --green:#4ade80;--red:#ef4444;--blue:#60a5fa;
+    --txt:#f9fafb;--txt2:#d1d5db;--txt3:#9ca3af;--txt4:#6b7280;
+    --font:'Outfit',system-ui,sans-serif;
+    --r:14px;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  html,body{height:100%;overflow:hidden}
+  body{font-family:var(--font);background:var(--bg);color:var(--txt);display:flex;flex-direction:column}
+
+  .hdr{background:linear-gradient(135deg,var(--bg2),var(--bg));padding:16px 20px 0;position:relative;overflow:hidden;flex-shrink:0}
+  .hdr-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .hdr h1{font-size:18px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+  .hdr-sub{font-size:10px;color:var(--txt3);letter-spacing:2px;text-transform:uppercase}
+  .hdr-car{margin-left:auto}
+  .gear-bg{position:absolute;opacity:.04;width:260px;height:260px;right:-50px;top:-50px;pointer-events:none}
+
+  .tabs{display:flex;gap:2px;border-bottom:2px solid var(--amber);flex-shrink:0}
+  .tab{flex:1;padding:12px 4px;border:none;cursor:pointer;background:rgba(255,255,255,.04);color:var(--txt3);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-family:var(--font);text-align:center;transition:all .2s;line-height:1.3}
+  .tab.on{background:var(--amber);color:var(--bg)}
+
+  .pbar{background:var(--bg2);border-bottom:1px solid var(--bg3);padding:8px 20px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .pbar-track{flex:1;height:5px;background:var(--bg3);border-radius:99px;overflow:hidden}
+  .pbar-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:99px;transition:width .4s}
+  .plate{background:var(--amber);color:var(--bg);font-weight:900;font-size:10px;padding:2px 8px;border-radius:4px;letter-spacing:2px}
+
+  .content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(16px + var(--safe-b))}
+
+  .card{background:var(--bg2);border-radius:var(--r);padding:18px;border:1px solid var(--bg3);margin-bottom:14px}
+  .card-t{font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fgrid .full{grid-column:1/-1}
+  .flbl{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px}
+  input,textarea{width:100%;background:var(--bg);border:1px solid var(--bg3);border-radius:10px;padding:12px 14px;font-size:16px;color:var(--txt);outline:none;font-family:var(--font);-webkit-appearance:none}
+  input:focus,textarea:focus{border-color:var(--amber)}
+  textarea{resize:vertical;line-height:1.5}
+
+  .btn{width:100%;padding:14px;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px;text-transform:uppercase;letter-spacing:1px;font-family:var(--font);touch-action:manipulation}
+  .btn-p{background:linear-gradient(135deg,var(--amber),var(--amber-d));color:var(--bg)}
+  .btn-s{background:var(--bg3);color:var(--txt);font-weight:600;font-size:13px}
+  .btn-d{background:#7f1d1d;color:#fca5a5;border:1px solid #991b1b;font-size:13px;font-weight:600}
+  .btn:disabled{opacity:.4}
+  .btn-row{display:flex;gap:10px;margin-top:14px}
+  .btn-row .btn{flex:1}
+
+  .pcalc{margin-top:12px;padding:12px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--amber);display:flex;align-items:center;gap:10px}
+  .pcalc .v{font-size:17px;font-weight:800;color:var(--amber)}
+
+  .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .kpi{background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--bg3)}
+  .kpi-i{font-size:24px;margin-bottom:2px}
+  .kpi-v{font-size:20px;font-weight:800;color:var(--amber)}
+  .kpi-l{font-size:10px;color:var(--txt4);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+  .al{border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+  .al-ok{background:#1c2a1a;border:1px solid var(--green);color:var(--green)}
+  .al-err{background:#2a1a1a;border:1px solid #f87171;color:#f87171}
+
+  .twrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px}
+  table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+  th{padding:8px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:10px;border-bottom:2px solid var(--amber)}
+  td{padding:8px;border-bottom:1px solid var(--bg3)}
+  tr:nth-child(even){background:rgba(255,255,255,.02)}
+  .tr{text-align:right}
+  .ta button{background:none;border:none;cursor:pointer;font-size:16px;padding:4px}
+
+  .chart-box{width:100%;height:180px;position:relative}
+  .chart-box canvas{width:100%!important;height:100%!important}
+
+  .empty{text-align:center;padding:30px 10px;color:var(--txt4)}
+  .empty-i{font-size:36px;margin-bottom:6px}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--amber);color:var(--amber);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--r);padding:24px;max-width:340px;width:100%}
+  .modal h3{font-size:16px;margin-bottom:10px}
+  .modal p{font-size:13px;color:var(--txt3);margin-bottom:18px;line-height:1.5}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <svg class="gear-bg" viewBox="0 0 200 200"><path fill="#fff" d="M100 60a40 40 0 1 0 0 80 40 40 0 0 0 0-80zm0 10a30 30 0 1 1 0 60 30 30 0 0 1 0-60z"/><path fill="#fff" d="M93 30h14v20H93zm0 120h14v20H93zm-63 0 10-10 14 14-10 10zm112-112 10-10 14 14-10 10zM30 93v14H10V93zm160 0v14h-20V93zM40 150l14-14 10 10-14 14zm96-96 14-14 10 10-14 14z"/></svg>
+  <div class="hdr-top">
+    <span style="font-size:26px">🚗</span>
+    <div><h1>Ma Conso Diesel</h1><div class="hdr-sub">Suivi carburant</div></div>
+    <svg class="hdr-car" viewBox="0 0 64 28" width="50" height="22" fill="none"><rect x="8" y="10" width="48" height="14" rx="4" fill="#f59e0b"/><path d="M16 10 L22 2 H42 L48 10" fill="#fbbf24" stroke="#d97706" stroke-width="1"/><circle cx="18" cy="24" r="4" fill="#1f2937" stroke="#4b5563" stroke-width="1.5"/><circle cx="46" cy="24" r="4" fill="#1f2937" stroke="#4b5563" stroke-width="1.5"/><rect x="24" y="4" width="16" height="6" rx="1.5" fill="#93c5fd" opacity=".7"/><rect x="2" y="14" width="6" height="4" rx="1" fill="#fde68a"/><rect x="56" y="14" width="6" height="4" rx="1" fill="#fca5a5"/></svg>
+  </div>
+</div>
+
+<div class="tabs" id="tabBar"></div>
+
+<div class="pbar">
+  <span style="font-size:10px;color:var(--txt4);text-transform:uppercase;letter-spacing:1px">Pleins</span>
+  <div class="pbar-track"><div class="pbar-fill" id="pFill"></div></div>
+  <span id="pCount" style="font-size:13px;font-weight:800;color:var(--amber)">0</span>
+  <span class="plate">DIESEL</span>
+</div>
+
+<div class="content">
+
+  <div id="v-saisie" class="view">
+    <div class="card">
+      <div class="card-t"><span>⛽</span><span id="formTitle">Nouveau plein</span></div>
+      <div id="saisieAlert"></div>
+      <div class="fgrid">
+        <div><label class="flbl">📅 Date</label><input type="date" id="fDate"></div>
+        <div><label class="flbl">🛣️ Km compteur</label><input type="number" id="fKm" placeholder="45 230" inputmode="numeric"></div>
+        <div><label class="flbl">💧 Litres</label><input type="number" id="fLitres" placeholder="42.50" step="0.01" inputmode="decimal"></div>
+        <div><label class="flbl">💶 Prix total €</label><input type="number" id="fPrix" placeholder="68.40" step="0.01" inputmode="decimal"></div>
+        <div class="full"><label class="flbl">📍 Station</label><input type="text" id="fLieu" placeholder="Total Fontenay, E.Leclerc…"></div>
+      </div>
+      <div id="pCalc" class="pcalc hidden">
+        <span style="font-size:13px;color:var(--txt3)">Prix :</span>
+        <span class="v" id="pCalcV"></span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-p" id="btnSave">✅ Enregistrer</button>
+        <button class="btn btn-s hidden" id="btnCancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="v-ticket" class="view hidden">
+    <div id="ticketAlert"></div>
+    <div class="card">
+      <div class="card-t"><span>🤖</span> Ticket → IA</div>
+      <p style="color:var(--txt4);font-size:12px;margin-bottom:10px;line-height:1.5">Collez le texte d'un ticket de caisse. L'IA extrait la date, les litres et le montant.</p>
+      <textarea id="ticketText" rows="6" placeholder="Collez le ticket ici…"></textarea>
+      <button class="btn btn-p" style="margin-top:12px" id="btnIA">🤖 Analyser</button>
+    </div>
+  </div>
+
+  <div id="v-historique" class="view hidden">
+    <div class="card">
+      <div class="card-t"><span>🔧</span> Carnet des pleins</div>
+      <div id="histContent"></div>
+    </div>
+  </div>
+
+  <div id="v-stats" class="view hidden">
+    <div class="kgrid" id="kpiGrid"></div>
+    <div id="chartsArea"></div>
+  </div>
+
+  <div id="v-save" class="view hidden">
+    <div class="card">
+      <div class="card-t"><span>💾</span> Sauvegarde</div>
+      <p style="color:var(--txt3);font-size:13px;margin-bottom:16px;line-height:1.6">
+        Exporte tes données en CSV sur ton téléphone. Le fichier s'ouvre dans Excel ou Google Sheets, et tu pourras le réimporter si besoin.
+      </p>
+      <div id="saveInfo"></div>
+      <button class="btn btn-p" onclick="exportCSV()" style="margin-bottom:10px">📤 Exporter mes données (CSV)</button>
+      <button class="btn btn-s" onclick="document.getElementById('importFile').click()" style="margin-bottom:10px">📥 Importer une sauvegarde (CSV)</button>
+      <input type="file" id="importFile" accept=".csv,.txt" class="hidden">
+      <div style="margin-top:6px"><button class="btn btn-d" onclick="confirmReset()">🗑️ Tout effacer</button></div>
+    </div>
+    <div class="card" style="border-color:rgba(245,158,11,.2)">
+      <div class="card-t"><span>ℹ️</span> Conseils</div>
+      <div style="font-size:12px;color:var(--txt3);line-height:1.7">
+        <p style="margin-bottom:8px">Les données restent dans Chrome tant que tu ne vides pas le cache.</p>
+        <p style="margin-bottom:8px"><strong style="color:var(--amber)">Astuce :</strong> Exporte 1x/mois. Le fichier CSV est ouvrable dans Excel ou Google Sheets.</p>
+        <p><strong style="color:var(--txt)">Installer l'app :</strong> Chrome → menu ⋮ → « Ajouter à l'écran d'accueil »</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Confirmer</h3>
+    <p id="modalText"></p>
+    <div class="btn-row">
+      <button class="btn btn-s" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-d" id="modalConfirm">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+const SK="carnet_carburant_pleins";
+let pleins=[],editId=null,chartC=null,chartP=null;
+
+const TABS=[
+  {id:"saisie",icon:"✏️",label:"Saisie"},
+  {id:"ticket",icon:"🧾",label:"Ticket"},
+  {id:"historique",icon:"📋",label:"Liste"},
+  {id:"stats",icon:"📊",label:"Stats"},
+  {id:"save",icon:"💾",label:"Backup"},
+];
+
+document.addEventListener("DOMContentLoaded",()=>{buildTabs();loadData();bindEvents();go("saisie")});
+
+function buildTabs(){
+  const b=document.getElementById("tabBar");
+  b.innerHTML=TABS.map(t=>`<button class="tab" data-t="${t.id}">${t.icon}<br>${t.label}</button>`).join("");
+  b.querySelectorAll(".tab").forEach(x=>x.addEventListener("click",()=>go(x.dataset.t)));
+}
+
+function go(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
+  document.getElementById("v-"+id)?.classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===id));
+  if(id==="historique")renderHist();
+  if(id==="stats")renderStats();
+  if(id==="save")renderSaveInfo();
+}
+
+function loadData(){try{const r=localStorage.getItem(SK);if(r)pleins=JSON.parse(r)}catch{}updProg()}
+function save(){try{localStorage.setItem(SK,JSON.stringify(pleins))}catch{}updProg()}
+function updProg(){document.getElementById("pCount").textContent=pleins.length;document.getElementById("pFill").style.width=Math.min(pleins.length*10,100)+"%"}
+
+// CRUD
+function addOrUpdate(){
+  const d=document.getElementById("fDate").value,k=document.getElementById("fKm").value,l=document.getElementById("fLitres").value,p=document.getElementById("fPrix").value,lieu=document.getElementById("fLieu").value;
+  if(!d||!k||!l||!p){toast("⚠️ Remplis date, km, litres et prix");return}
+  const entry={id:editId||Date.now(),date:d,km:parseFloat(k),litres:parseFloat(l),prixTotal:parseFloat(p),lieu};
+  if(editId){pleins=pleins.map(x=>x.id===editId?entry:x);editId=null}else pleins.push(entry);
+  pleins.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  save();clearForm();toast("✅ Plein enregistré !");
+}
+function delEntry(id){pleins=pleins.filter(x=>x.id!==id);save();renderHist();toast("🗑️ Supprimé")}
+function editEntry(id){
+  const p=pleins.find(x=>x.id===id);if(!p)return;editId=p.id;
+  document.getElementById("fDate").value=p.date;document.getElementById("fKm").value=p.km;
+  document.getElementById("fLitres").value=p.litres;document.getElementById("fPrix").value=p.prixTotal;
+  document.getElementById("fLieu").value=p.lieu||"";
+  document.getElementById("formTitle").textContent="Modifier le plein";
+  document.getElementById("btnSave").textContent="💾 Modifier";
+  document.getElementById("btnCancel").classList.remove("hidden");
+  go("saisie");updPCalc();
+}
+function clearForm(){
+  editId=null;["fDate","fKm","fLitres","fPrix","fLieu"].forEach(x=>document.getElementById(x).value="");
+  document.getElementById("formTitle").textContent="Nouveau plein";
+  document.getElementById("btnSave").textContent="✅ Enregistrer";
+  document.getElementById("btnCancel").classList.add("hidden");
+  document.getElementById("pCalc").classList.add("hidden");
+  document.getElementById("saisieAlert").innerHTML="";
+}
+function updPCalc(){
+  const l=parseFloat(document.getElementById("fLitres").value),p=parseFloat(document.getElementById("fPrix").value),box=document.getElementById("pCalc");
+  if(l>0&&p>0){box.classList.remove("hidden");document.getElementById("pCalcV").textContent=(p/l).toFixed(3)+" €/L"}else box.classList.add("hidden");
+}
+
+// AI
+async function analyseTicket(){
+  const text=document.getElementById("ticketText").value.trim();if(!text)return;
+  const btn=document.getElementById("btnIA");btn.disabled=true;btn.textContent="⏳ Analyse…";
+  document.getElementById("ticketAlert").innerHTML="";
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:[{type:"text",text:`Voici le texte d'un ticket de caisse de station service. Extrait ces informations au format JSON uniquement:\n{"date":"YYYY-MM-DD","km":null,"litres":0.00,"prixTotal":0.00}\nRéponds UNIQUEMENT avec le JSON.\n\nTicket:\n${text}`}]}]})
+    });
+    const d=await r.json();const txt=d.content?.find(b=>b.type==="text")?.text||"";
+    const data=JSON.parse(txt.replace(/```json|```/g,"").trim());
+    document.getElementById("fDate").value=data.date||"";document.getElementById("fKm").value=data.km!=null?data.km:"";
+    document.getElementById("fLitres").value=data.litres||"";document.getElementById("fPrix").value=data.prixTotal||"";
+    document.getElementById("saisieAlert").innerHTML='<div class="al al-ok">✅ Données extraites ! Vérifie et complète.</div>';
+    updPCalc();go("saisie");
+  }catch{document.getElementById("ticketAlert").innerHTML='<div class="al al-err">❌ Erreur d\'analyse.</div>'}
+  btn.disabled=false;btn.textContent="🤖 Analyser";
+}
+
+// EXPORT CSV
+function exportCSV(){
+  if(pleins.length===0){toast("⚠️ Aucune donnée");return}
+  const sep=";";
+  const header=["Date","Km","Litres","PrixTotal","Lieu"].join(sep);
+  const rows=pleins.map(p=>[p.date,p.km,p.litres.toFixed(2),p.prixTotal.toFixed(2),'"'+(p.lieu||"").replace(/"/g,'""')+'"'].join(sep));
+  const csv="\uFEFF"+header+"\n"+rows.join("\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const fname=`conso-diesel-${new Date().toISOString().slice(0,10)}.csv`;
+
+  // Méthode 1 : Web Share API (Android natif)
+  if(navigator.canShare && navigator.canShare({files:[new File([blob],fname,{type:"text/csv"})]})){
+    navigator.share({files:[new File([blob],fname,{type:"text/csv"})],title:"Ma Conso Diesel"}).then(()=>toast(`📤 ${pleins.length} pleins partagés !`)).catch(()=>{});
+    return;
+  }
+  // Méthode 2 : lien download classique
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=fname;a.style.display="none";
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url)},1000);
+  toast(`📤 ${pleins.length} pleins exportés !`);
+}
+
+// IMPORT CSV
+function importCSV(file){
+  if(!file)return;const reader=new FileReader();
+  reader.onload=(e)=>{
+    try{
+      const text=e.target.result;
+      const lines=text.replace(/^\uFEFF/,"").split("\n").map(l=>l.trim()).filter(l=>l);
+      if(lines.length<2)throw new Error("Fichier vide");
+      // Détecter le séparateur (point-virgule ou virgule)
+      const sep=lines[0].includes(";") ? ";" : ",";
+      const headerLine=lines[0].toLowerCase();
+      // Vérifier que c'est un CSV valide
+      if(!headerLine.includes("date"))throw new Error("En-tête 'Date' manquant");
+
+      const data=[];
+      for(let i=1;i<lines.length;i++){
+        const cols=parseCSVLine(lines[i],sep);
+        if(cols.length<4)continue;
+        const date=cols[0].trim();
+        const km=parseFloat(cols[1]);
+        const litres=parseFloat(cols[2].replace(",","."));
+        const prix=parseFloat(cols[3].replace(",","."));
+        const lieu=cols[4]?cols[4].trim().replace(/^"|"$/g,""):"";
+        if(!date||isNaN(km)||isNaN(litres)||isNaN(prix))continue;
+        data.push({id:Date.now()+i,date,km,litres,prixTotal:prix,lieu});
+      }
+      if(data.length===0)throw new Error("Aucune ligne valide");
+      pleins=data;pleins.sort((a,b)=>new Date(a.date)-new Date(b.date));save();
+      toast(`📥 ${pleins.length} pleins importés !`);renderSaveInfo();
+    }catch(err){toast("❌ "+err.message)}
+  };reader.readAsText(file,"UTF-8");document.getElementById("importFile").value="";
+}
+
+// Parser CSV qui gère les guillemets
+function parseCSVLine(line,sep){
+  const result=[];let cur="",inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(inQ){if(c==='"'&&line[i+1]==='"'){cur+='"';i++}else if(c==='"'){inQ=false}else{cur+=c}}
+    else{if(c==='"'){inQ=true}else if(c===sep){result.push(cur);cur=""}else{cur+=c}}
+  }
+  result.push(cur);return result;
+}
+function confirmReset(){showModal("Tout effacer ?","Toutes les données seront supprimées. Exporte d'abord !",()=>{pleins=[];save();toast("🗑️ Données effacées");renderSaveInfo()})}
+function renderSaveInfo(){
+  const el=document.getElementById("saveInfo"),n=pleins.length,last=n>0?pleins[n-1].date:"—";
+  const sz=new Blob([JSON.stringify(pleins)]).size,s=sz<1024?sz+" o":(sz/1024).toFixed(1)+" Ko";
+  el.innerHTML=`<div class="kgrid" style="margin-bottom:14px">
+    <div class="kpi"><div class="kpi-v">${n}</div><div class="kpi-l">Pleins stockés</div></div>
+    <div class="kpi"><div class="kpi-v" style="font-size:15px">${last}</div><div class="kpi-l">Dernier plein</div></div>
+  </div><div style="font-size:11px;color:var(--txt4);margin-bottom:14px">Taille : ${s}</div>`;
+}
+
+// COMPUTED
+function getEnriched(){
+  const s=[...pleins].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  return s.map((p,i)=>{const prev=s[i-1];const dist=prev?p.km-prev.km:null;
+    const c=dist&&dist>0?(p.litres/dist)*100:null;const kl=dist&&dist>0?dist/p.litres:null;
+    const pl=p.litres>0?p.prixTotal/p.litres:null;const ck=dist&&dist>0?p.prixTotal/dist:null;
+    return{...p,dist,conso100:c,kmL:kl,prixL:pl,coutKm:ck}});
+}
+
+// RENDER
+function renderHist(){
+  const en=getEnriched(),el=document.getElementById("histContent");
+  if(!en.length){el.innerHTML='<div class="empty"><div class="empty-i">🚗</div>Aucun plein enregistré</div>';return}
+  el.innerHTML=`<div class="twrap"><table><thead><tr><th>Date</th><th class="tr">Km</th><th class="tr">Dist</th><th class="tr">L</th><th class="tr">€</th><th class="tr">L/100</th><th></th></tr></thead><tbody>${
+    [...en].reverse().map(p=>`<tr><td>${p.date.slice(5)}</td><td class="tr" style="color:var(--txt2)">${p.km.toLocaleString("fr-FR")}</td><td class="tr" style="color:${p.dist?'var(--txt2)':'var(--bg3)'}">${p.dist||"—"}</td><td class="tr">${p.litres.toFixed(1)}L</td><td class="tr" style="font-weight:700">${p.prixTotal.toFixed(2)}€</td><td class="tr" style="font-weight:700;color:${p.conso100?(p.conso100>8?'var(--red)':'var(--green)'):'var(--bg3)'}">${p.conso100?p.conso100.toFixed(1):"—"}</td><td class="ta"><button onclick="editEntry(${p.id})">✏️</button><button onclick="delEntry(${p.id})">🗑️</button></td></tr>`).join("")
+  }</tbody></table></div>`;
+}
+
+function renderStats(){
+  const en=getEnriched(),totD=pleins.reduce((s,p)=>s+p.prixTotal,0),totKm=en.filter(p=>p.dist).reduce((s,p)=>s+p.dist,0);
+  const ca=en.filter(p=>p.conso100),moy=ca.length?ca.reduce((s,p)=>s+p.conso100,0)/ca.length:0;
+  document.getElementById("kpiGrid").innerHTML=[
+    {i:"⛽",v:pleins.length,l:"Pleins"},{i:"🛣️",v:totKm>0?totKm.toLocaleString("fr-FR")+" km":"—",l:"Km parcourus"},
+    {i:"💶",v:totD.toFixed(2)+" €",l:"Dépensés"},{i:"📉",v:moy>0?moy.toFixed(2)+" L/100":"—",l:"Conso moy."},
+  ].map(k=>`<div class="kpi"><div class="kpi-i">${k.i}</div><div class="kpi-v">${k.v}</div><div class="kpi-l">${k.l}</div></div>`).join("");
+
+  const cd=en.filter(p=>p.conso100).map(p=>({date:p.date.slice(5),c:+p.conso100.toFixed(2),pl:+p.prixL.toFixed(3)}));
+  const area=document.getElementById("chartsArea");
+  if(cd.length<2){area.innerHTML='<div class="card"><div class="empty"><div class="empty-i">📊</div>2 pleins minimum</div></div>';return}
+
+  area.innerHTML=`<div class="card" style="margin-bottom:14px"><div class="card-t"><span>📈</span> Conso (L/100km)</div><div class="chart-box"><canvas id="chC"></canvas></div></div>
+    <div class="card"><div class="card-t"><span>💰</span> Prix (€/L)</div><div class="chart-box"><canvas id="chP"></canvas></div></div>`;
+
+  const lb=cd.map(d=>d.date),op=c=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:"#9ca3af",font:{size:10}},grid:{color:"#374151"}},y:{ticks:{color:"#9ca3af",font:{size:10}},grid:{color:"#374151"}}},
+    elements:{point:{radius:4,backgroundColor:c},line:{borderWidth:2.5}}});
+  if(chartC)chartC.destroy();if(chartP)chartP.destroy();
+  chartC=new Chart(document.getElementById("chC"),{type:"line",data:{labels:lb,datasets:[{data:cd.map(d=>d.c),borderColor:"#f59e0b",backgroundColor:"#f59e0b",tension:.3}]},options:op("#f59e0b")});
+  chartP=new Chart(document.getElementById("chP"),{type:"line",data:{labels:lb,datasets:[{data:cd.map(d=>d.pl),borderColor:"#4ade80",backgroundColor:"#4ade80",tension:.3}]},options:op("#4ade80")});
+}
+
+// UTILS
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500)}
+function showModal(title,text,fn){document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;document.getElementById("modalBg").classList.remove("hidden");document.getElementById("modalConfirm").onclick=()=>{closeModal();fn()}}
+function closeModal(){document.getElementById("modalBg").classList.add("hidden")}
+
+function bindEvents(){
+  document.getElementById("btnSave").addEventListener("click",addOrUpdate);
+  document.getElementById("btnCancel").addEventListener("click",clearForm);
+  document.getElementById("btnIA").addEventListener("click",analyseTicket);
+  document.getElementById("fLitres").addEventListener("input",updPCalc);
+  document.getElementById("fPrix").addEventListener("input",updPCalc);
+  document.getElementById("importFile").addEventListener("change",e=>importCSV(e.target.files[0]));
+  document.getElementById("modalBg").addEventListener("click",e=>{if(e.target===e.currentTarget)closeModal()});
+}
+</script>
+</body>
+</html>
